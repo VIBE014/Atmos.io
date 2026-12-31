@@ -1,46 +1,79 @@
+ATMOS — Project Structure
+=========================
+
+Root
+----
 atmos/
-├── .env.example
-├── .gitignore
-├── README.md
-├── index.html
-├── package.json
-├── postcss.config.js
-├── tailwind.config.js
-├── tsconfig.json
-├── vite.config.ts
-├── api/
-│   └── [...path].ts
+├── .env                         # LOCAL ONLY — real WEATHER_API_KEY (git-ignored)
+├── .env.example                 # Template — goes on GitHub (placeholder key)
+├── .gitignore                   # Ignores .env, node_modules, dist, .vercel
+├── index.html                   # Vite entry HTML
+├── package.json                 # Dependencies + scripts (dev / build / preview)
+├── package-lock.json            # Locked dependency versions
+├── postcss.config.js            # Tailwind + Autoprefixer
+├── README.md                    # Setup instructions
+├── structure.txt                # This file
+├── tailwind.config.js           # Custom colours (ink / snow / silver / mist)
+├── tsconfig.json                # TypeScript config (includes src only)
+├── vite.config.ts               # Dev server + /api → weatherapi.com proxy
+│
+├── api/                         # Vercel Edge Functions (production only)
+│   └── [...path].ts             # Catch-all proxy: injects key server-side,
+│                                #   routes /api/* → api.weatherapi.com/v1/*
+│
 └── src/
-    ├── App.tsx
-    ├── index.css
-    ├── main.tsx
-    ├── vite-env.d.ts
+    ├── App.tsx                  # Root component — header, routing, modals
+    ├── index.css                # Tailwind + global styles + keyframes
+    ├── main.tsx                 # React entry, wraps with SettingsProvider
+    ├── vite-env.d.ts            # Vite client types
+    │
     ├── components/
-    │   ├── CurrentWeather.tsx
-    │   ├── DailyForecast.tsx
-    │   ├── EmptyState.tsx
-    │   ├── ErrorState.tsx
-    │   ├── HourlyForecast.tsx
-    │   ├── LoadingState.tsx
-    │   ├── LocationSearch.tsx
-    │   ├── SavedLocations.tsx
-    │   ├── Section.tsx
-    │   ├── TemperatureDisplay.tsx
-    │   ├── UnitSwitcher.tsx
-    │   ├── WeatherDashboard.tsx
-    │   ├── WeatherDetails.tsx
-    │   └── WeatherIcon.tsx
+    │   ├── CurrentWeather.tsx   # Hero: location, temperature, condition, H/L
+    │   ├── DailyForecast.tsx    # 3-day forecast with temperature range bars
+    │   ├── EmptyState.tsx       # "Where are you?" screen (no location set)
+    │   ├── ErrorState.tsx       # Error + retry button
+    │   ├── HourlyForecast.tsx   # 24h horizontal scroll (panel + "Now" highlight)
+    │   ├── LoadingState.tsx     # Skeleton shimmer
+    │   ├── LocationSearch.tsx   # Modal with debounced search + keyboard nav
+    │   ├── SavedLocations.tsx   # Slide-in drawer with favourites + remove
+    │   ├── Section.tsx          # Animated section wrapper with whileInView
+    │   ├── TemperatureDisplay.tsx # Animated number transition on unit/location change
+    │   ├── UnitSwitcher.tsx     # °C / °F and km / mi pills (layoutId animation)
+    │   ├── WeatherBackground.tsx # Immersive environment (sky, sun, clouds, rain,
+    │   │                         #   snow, lightning, stars) — fixed layer
+    │   ├── WeatherDashboard.tsx # Orchestrates sections + theme + background
+    │   ├── WeatherDetails.tsx   # 8-tile grid (humidity, wind, UV, etc.)
+    │   ├── WeatherIcon.tsx      # Custom SVG weather illustrations
+    │   └── WeatherIconDefs.tsx  # Shared SVG gradient definitions (mounted once)
+    │
     ├── context/
-    │   └── SettingsContext.tsx
+    │   └── SettingsContext.tsx  # tempUnit, distanceUnit, favourites (localStorage)
+    │
     ├── hooks/
-    │   ├── useDebouncedValue.ts
-    │   ├── useLocalStorage.ts
-    │   ├── useLowPower.ts
-    │   └── useWeather.ts
+    │   ├── useDebouncedValue.ts # Debounce search input
+    │   ├── useLocalStorage.ts   # Typed localStorage state
+    │   ├── useLowPower.ts       # Heuristic for constrained devices
+    │   └── useWeather.ts        # Fetch + abort + retry + keep-previous-data
+    │
     └── lib/
-        ├── api.ts
-        ├── cache.ts
-        ├── format.ts
-        ├── motion.ts
-        ├── types.ts
-        └── weather.ts
+        ├── api.ts               # /api proxy client, cache-aware, error types
+        ├── cache.ts             # localStorage TTL cache (forecast/search)
+        ├── format.ts            # Temp/wind/distance/time/date formatting
+        ├── motion.ts            # Shared Motion variants + easing
+        ├── types.ts             # WeatherAPI.com response types
+        └── weather.ts           # Condition mapping, theme system, sunset detection
+
+Generated/excluded (not in repo)
+----------------------------------
+node_modules/                    # npm install
+dist/                            # npm run build
+.vercel/                         # Vercel CLI metadata
+.DS_Store / Thumbs.db            # OS junk
+
+Deployment
+----------
+- Git repo:  GitHub (no .env, no node_modules)
+- Hosting:   Vercel (Root Directory = repo root)
+- Env var:   WEATHER_API_KEY set in Vercel → Settings → Environment Variables
+- Function:  api/[...path].ts runs on Vercel Edge in production;
+             vite.config.ts proxy handles local dev

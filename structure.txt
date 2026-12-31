@@ -1,0 +1,46 @@
+atmos/
+├── .env.example
+├── .gitignore
+├── README.md
+├── index.html
+├── package.json
+├── postcss.config.js
+├── tailwind.config.js
+├── tsconfig.json
+├── vite.config.ts
+├── api/
+│   └── [...path].ts
+└── src/
+    ├── App.tsx
+    ├── index.css
+    ├── main.tsx
+    ├── vite-env.d.ts
+    ├── components/
+    │   ├── CurrentWeather.tsx
+    │   ├── DailyForecast.tsx
+    │   ├── EmptyState.tsx
+    │   ├── ErrorState.tsx
+    │   ├── HourlyForecast.tsx
+    │   ├── LoadingState.tsx
+    │   ├── LocationSearch.tsx
+    │   ├── SavedLocations.tsx
+    │   ├── Section.tsx
+    │   ├── TemperatureDisplay.tsx
+    │   ├── UnitSwitcher.tsx
+    │   ├── WeatherDashboard.tsx
+    │   ├── WeatherDetails.tsx
+    │   └── WeatherIcon.tsx
+    ├── context/
+    │   └── SettingsContext.tsx
+    ├── hooks/
+    │   ├── useDebouncedValue.ts
+    │   ├── useLocalStorage.ts
+    │   ├── useLowPower.ts
+    │   └── useWeather.ts
+    └── lib/
+        ├── api.ts
+        ├── cache.ts
+        ├── format.ts
+        ├── motion.ts
+        ├── types.ts
+        └── weather.ts
